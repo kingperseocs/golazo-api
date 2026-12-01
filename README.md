@@ -182,3 +182,4 @@ task test:integration
 | `GET` | `/wallets/me/transactions` | Sí (`Authorization: Bearer <token>`) |
 | `POST` | `/bets` | Sí |
 | `GET` | `/events` | No |
+| `GET` | `/bets/me` | Sí |
