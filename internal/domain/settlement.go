@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 )
+
 // corazón
 
 // SelectinResult es como terminó la selección
@@ -17,9 +18,9 @@ const (
 )
 
 var (
-	ErrInvalidScore  = errors.New("El marcador no puede ser negativo")
-	ErrUnknowMarket  = errors.New("tipo de mercado desconocido")
-	ErrUnknowOutcome = errors.New("selección desconocida para este mercado")
+	ErrInvalidScore   = errors.New("El marcador no puede ser negativo")
+	ErrUnknownMarket  = errors.New("tipo de mercado desconocido")
+	ErrUnknownOutcome = errors.New("selección desconocida para este mercado")
 )
 
 // ResolveSelection decide si una selección ganó o perdió según el mercado final.
@@ -40,7 +41,7 @@ func ResolveSelection(marktType, code string, homeScore, awayScore int) (Selecti
 		case "away":
 			won = awayScore > homeScore
 		default:
-			return "", fmt.Errorf("%w: %q en %s", ErrUnknowOutcome, code, marktType)
+			return "", fmt.Errorf("%w: %q en %s", ErrUnknownOutcome, code, marktType)
 		}
 	case "total_goals_2_5": // más o menos de 2.5 goles en total
 		total := homeScore + awayScore
@@ -50,11 +51,11 @@ func ResolveSelection(marktType, code string, homeScore, awayScore int) (Selecti
 		case "under":
 			won = total < 3
 		default:
-			return "", fmt.Errorf("%w: %q en %s", ErrUnknowOutcome, code, marktType)
+			return "", fmt.Errorf("%w: %q en %s", ErrUnknownOutcome, code, marktType)
 		}
 
 	default:
-		return "", fmt.Errorf("%w: %q", ErrUnknowMarket, marktType)
+		return "", fmt.Errorf("%w: %q", ErrUnknownMarket, marktType)
 	}
 
 	if won {
@@ -63,15 +64,15 @@ func ResolveSelection(marktType, code string, homeScore, awayScore int) (Selecti
 	return SelectionLost, nil
 }
 
-// SettledLed es una selección de la apuesta con su cuota congelada y su resultado
-type SettledLed struct {
+// SettledLeg es una selección de la apuesta con su cuota congelada y su resultado
+type SettledLeg struct {
 	OddsMilli int64
 	Result    SelectionResult
 }
 
 // Settlement dice cómo queda una apuesta y cuánto se le paga al usuario
 type Settlement struct {
-	Status BetStatus
+	Status      BetStatus
 	PayoutCents int64
 }
 
@@ -82,7 +83,7 @@ type Settlement struct {
 // - ganadas (y quizá anuladas) -> ganada: monto x cuotas de las ganadas
 //
 // Las anuladas valen como cuota 1.00. El redondeo es hacia abajo, igual que en TotalOdds.
-func SettleBet(stakeCents int64, legs []SettledLed) (Settlement, error){
+func SettleBet(stakeCents int64, legs []SettledLeg) (Settlement, error) {
 
 	if len(legs) == 0 {
 		return Settlement{}, ErrNoSelections
@@ -93,9 +94,9 @@ func SettleBet(stakeCents int64, legs []SettledLed) (Settlement, error){
 	for _, leg := range legs {
 		switch leg.Result {
 		case SelectionLost:
-			return Settlement{Status: BetLost}, nil // una perdida decide la apuesta, 
+			return Settlement{Status: BetLost}, nil // una perdida decide la apuesta,
 		case SelectionPending:
-			pending = true	
+			pending = true
 		}
 	}
 	if pending {

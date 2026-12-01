@@ -30,17 +30,23 @@ func insertBet(t *testing.T, pool *pgxpool.Pool, userID, walletID, status string
 		total = total * p.oddsMilli / 1000
 	}
 	var settledAt *time.Time
+	var payout *int64
 	if status != "pending" {
 		now := time.Now()
 		settledAt = &now
+		paid := int64(0) // perdida: se paga 0
+		if status == "won" {
+			paid = total // monto 1000 × cuota total / 1000
+		}
+		payout = &paid
 	}
 
 	betID := insertReturningID(t, pool, `
 		INSERT INTO bets (user_id, wallet_id, stake_cents, total_odds_milli, potential_return_cents,
-		                  status, idempotency_key, placed_at, settled_at)
-		VALUES ($1, $2, 1000, $3, $3, $4, gen_random_uuid()::text, now() - $5::interval, $6)
+		                  status, idempotency_key, placed_at, settled_at, payout_cents)
+		VALUES ($1, $2, 1000, $3, $3, $4, gen_random_uuid()::text, now() - $5::interval, $6, $7)
 		RETURNING id`,
-		userID, walletID, total, status, placedAgo.String(), settledAt)
+		userID, walletID, total, status, placedAgo.String(), settledAt, payout)
 
 	for _, p := range picks {
 		if _, err := pool.Exec(ctx,
