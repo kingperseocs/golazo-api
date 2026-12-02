@@ -85,6 +85,25 @@ func (w *Wallet) PlaceStake(amountCents int64, betID string) (WalletTransaction,
 
 }
 
+// CreditBet suma al saldo el pago de una apuesta liquidada (un premio o una devolución) y devuelve el movimiento que lo registra.
+// La clave de idempotencia es única por apuesta y tipo: así la base de datos impide pagar dos veces la misma apuesta
+func (w *Wallet) CreditBet(amountCents int64, txType TransactionType, betID string) (WalletTransaction, error) {
+	if amountCents <= 0 {
+		return WalletTransaction{}, ErrInvalidAmount
+	}
+
+	w.BalanceCents += amountCents
+
+	return WalletTransaction{
+		WalletID:          w.ID,
+		Type:              txType,
+		AmountCents:       amountCents,
+		BalanceAfterCents: w.BalanceCents,
+		ReferenceID:       betID,
+		IdempotencyKey:    string(txType) + ":" + betID,
+	}, nil
+}
+
 // Deposit suma amountCents al saldo y devuelve el movimiento que lo registra.
 // si algo no es válido, el saldo no cambia.
 func (w *Wallet) Deposit(amountCents int64, idempotencyKey string) (WalletTransaction, error) {

@@ -21,6 +21,8 @@ var (
 	ErrInvalidScore   = errors.New("El marcador no puede ser negativo")
 	ErrUnknownMarket  = errors.New("tipo de mercado desconocido")
 	ErrUnknownOutcome = errors.New("selección desconocida para este mercado")
+	ErrEventNotFound  = errors.New("partido no encontrado")
+	ErrResultConflict = errors.New("el partido ya tiene otro resultado registrado o fue cancelado")
 )
 
 // ResolveSelection decide si una selección ganó o perdió según el mercado final.
