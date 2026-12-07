@@ -15,6 +15,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  localstack:
+    image: localstack/localstack:latest
+    container_name: golazo-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - SERVICES=sqs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - ./localstack/init/ready.d:/etc/localstack/init/ready.d
 
 
 volumes:
