@@ -10,6 +10,15 @@ import (
 // SelectinResult es como terminó la selección
 type SelectionResult string
 
+// SettlementReport resume cómo quedaron las apuestas al liquidar un partido
+type SettlementReport struct {
+	Won          int
+	Lost         int
+	Void         int
+	StillPending int      // combinadas que esperan otras partidos
+	Failed       []string // ids de apuestas que se puedieron liquidar (se puede reintentar)
+}
+
 const (
 	SelectionPending SelectionResult = "pending"
 	SelectionWon     SelectionResult = "won"

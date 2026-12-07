@@ -58,6 +58,10 @@ func run(logger *slog.Logger) error {
 	if jwtSecret == "" {
 		return errors.New("JWT_SECRET es obligatorio")
 	}
+	adminKey := os.Getenv("ADMIN_API_KEY")
+	if adminKey != "" && len(adminKey) < 32 {
+		return errors.New("ADMIN_API_KEY debe tener al menos 32 caracteres")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -103,6 +107,10 @@ func run(logger *slog.Logger) error {
 	eventService := service.NewEventService(eventRepo)
 	eventHandler := handler.NewEventHandler(eventService, logger)
 
+	settlementRepo := repository.NewSettlementPostgres(pool)
+	settlementService := service.NewSettlementService(settlementRepo, logger)
+	settlementHandler := handler.NewSettlementHandler(settlementService, logger)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", handler.HealthCheck)
 	mux.HandleFunc("POST /users", userHandler.Register)
@@ -128,6 +136,13 @@ func run(logger *slog.Logger) error {
 	listener, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		return fmt.Errorf("escuchar en el puerto %s: %w", port, err)
+	}
+
+	if adminKey == "" {
+		logger.Warn("ADMIN_API_KEY vacía: la ruta de resultados está desactivada")
+	} else {
+		requireAdmin := handler.RequireAdminKey(adminKey, logger)
+		mux.Handle("POST /events/{id}/result", requireAdmin(http.HandlerFunc(settlementHandler.RecordResult)))
 	}
 
 	logger.Info("servidor HTTP escuchando", "addr", listener.Addr().String(), "env", env)

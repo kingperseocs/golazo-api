@@ -14,7 +14,7 @@ type ticketSelectionResponse struct {
 	StartsAt    time.Time `json:"starts_at"`
 	MarketType  string    `json:"market_type"`
 	Code        string    `json:"code"`
-	OddsMilli   int64     `json:"odds-milli"`
+	OddsMilli   int64     `json:"odds_milli"`
 	Result      string    `json:"result"`
 }
 

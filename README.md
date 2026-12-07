@@ -183,3 +183,7 @@ task test:integration
 | `POST` | `/bets` | Sí |
 | `GET` | `/events` | No |
 | `GET` | `/bets/me` | Sí |
+| `GET`  | `/events`              | No |
+| `POST` | `/events/{id}/result`  | Admin (`X-Admin-Key`) |
+| `POST` | `/bets`                | Sí |
+| `GET`  | `/bets/me`             | Sí |
