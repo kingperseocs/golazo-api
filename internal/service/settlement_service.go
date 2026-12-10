@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // SettlementRepository es lo que el servicio necesita para liquidar.

@@ -11,7 +11,7 @@ import (
 // ErrInvalidToken se devuelve cuando el token no es válido o venció.
 var ErrInvalidToken = errors.New("token inválido o venció")
 
-const issuer = "golazo-api"
+const issuer = "reyperseobet-backend"
 
 // JWTManager firma y valida tokens de acceso con HS256
 type JWTManager struct {

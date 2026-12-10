@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // fakeSettlementRepo simula el repositorio: cada apuesta tiene un resultado

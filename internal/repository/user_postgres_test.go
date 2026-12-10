@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
-	"github.com/kingperseocs/golazo-api/internal/repository"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
 )
 
 func TestUserPostgres_CreaUsuarioConBilletera(t *testing.T) {
@@ -16,7 +16,7 @@ func TestUserPostgres_CreaUsuarioConBilletera(t *testing.T) {
 	repo := repository.NewUserPostgres(pool)
 	ctx := context.Background()
 
-	user, err := repo.Create(ctx, newTestUser("ana@golazo.pe", "12345678"))
+	user, err := repo.Create(ctx, newTestUser("ana@reyperseobet.pe", "12345678"))
 	if err != nil {
 		t.Fatalf("error inesperado: %v", err)
 	}
@@ -43,7 +43,7 @@ func TestUserPostgres_Duplicados(t *testing.T) {
 	repo := repository.NewUserPostgres(pool)
 	ctx := context.Background()
 
-	if _, err := repo.Create(ctx, newTestUser("ana@golazo.pe", "12345678")); err != nil {
+	if _, err := repo.Create(ctx, newTestUser("ana@reyperseobet.pe", "12345678")); err != nil {
 		t.Fatalf("crear el primer usuario: %v", err)
 	}
 
@@ -53,8 +53,8 @@ func TestUserPostgres_Duplicados(t *testing.T) {
 		document string
 		wantErr  error
 	}{
-		{"email repetido", "ana@golazo.pe", "87654321", domain.ErrEmailTaken},
-		{"documento repetido", "otra@golazo.pe", "12345678", domain.ErrDocumentTaken},
+		{"email repetido", "ana@reyperseobet.pe", "87654321", domain.ErrEmailTaken},
+		{"documento repetido", "otra@reyperseobet.pe", "12345678", domain.ErrDocumentTaken},
 	}
 
 	for _, tt := range tests {

@@ -9,13 +9,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
-	"github.com/kingperseocs/golazo-api/internal/repository"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
 )
 
 func TestWalletPostgres_DepositoEIdempotencia(t *testing.T) {
 	pool := newTestPool(t)
-	userID, walletID := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	userID, walletID := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 	ctx := context.Background()
 
@@ -63,8 +63,8 @@ func TestWalletPostgres_BilleteraInexistente(t *testing.T) {
 
 func TestWalletPostgres_BilleteraAjena(t *testing.T) {
 	pool := newTestPool(t)
-	_, anaWallet := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
-	luisID, _ := createUserWithWallet(t, pool, "luis@golazo.pe", "87654321")
+	_, anaWallet := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
+	luisID, _ := createUserWithWallet(t, pool, "luis@reyperseobet.pe", "87654321")
 	repo := repository.NewWalletPostgres(pool)
 
 	// Luis intenta depositar en la billetera de Ana.
@@ -78,7 +78,7 @@ func TestWalletPostgres_BilleteraAjena(t *testing.T) {
 
 func TestWalletPostgres_DepositosConcurrentes(t *testing.T) {
 	pool := newTestPool(t)
-	userID, walletID := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	userID, walletID := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 
 	const workers = 50
@@ -109,7 +109,7 @@ func TestWalletPostgres_DepositosConcurrentes(t *testing.T) {
 
 func TestWalletPostgres_FindByUser(t *testing.T) {
 	pool := newTestPool(t)
-	anaID, anaWallet := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	anaID, anaWallet := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 	ctx := context.Background()
 
@@ -134,7 +134,7 @@ func TestWalletPostgres_FindByUser(t *testing.T) {
 
 func TestWalletPostgres_Retiro(t *testing.T) {
 	pool := newTestPool(t)
-	userID, walletID := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	userID, walletID := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 	ctx := context.Background()
 
@@ -174,7 +174,7 @@ func TestWalletPostgres_Retiro(t *testing.T) {
 
 func TestWalletPostgres_RetirosConcurrentes(t *testing.T) {
 	pool := newTestPool(t)
-	userID, walletID := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	userID, walletID := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 
 	// Ana tiene S/ 10.00 y lanza 20 retiros de S/ 1.00 al mismo tiempo.
@@ -217,7 +217,7 @@ func TestWalletPostgres_RetirosConcurrentes(t *testing.T) {
 
 func TestWalletPostgres_ListTransactions_Paginacion(t *testing.T) {
 	pool := newTestPool(t)
-	userID, walletID := createUserWithWallet(t, pool, "ana@golazo.pe", "12345678")
+	userID, walletID := createUserWithWallet(t, pool, "ana@reyperseobet.pe", "12345678")
 	repo := repository.NewWalletPostgres(pool)
 	ctx := context.Background()
 

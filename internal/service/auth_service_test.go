@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 type fakeUserFinder struct {
@@ -62,7 +62,7 @@ func TestLogin(t *testing.T) {
 			calls := 0
 			s := NewAuthService(tt.finder, fakeComparer{calls: &calls}, fakeIssuer{}, "hash-falso")
 
-			res, err := s.Login(context.Background(), "  Ana@Golazo.pe ", tt.password)
+			res, err := s.Login(context.Background(), "  Ana@ReyPerseoBet.pe ", tt.password)
 
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("error = %v, se esperaba %v", err, tt.wantErr)

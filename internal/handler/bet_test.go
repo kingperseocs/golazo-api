@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // fakeBetService guarda lo que recibió y devuelve lo que se le indique.

@@ -1,6 +1,6 @@
-# ⚽ Golazo API
+# ⚽ ReyPerseoBet API
 
-[![CI](https://github.com/kingperseocs/golazo-api/actions/workflows/ci.yml/badge.svg)](https://github.com/kingperseocs/golazo-api/actions/workflows/ci.yml)
+[![CI](https://github.com/kingperseocs/reyperseobet-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/kingperseocs/reyperseobet-backend/actions/workflows/ci.yml)
 
 API backend de una plataforma de apuestas deportivas, inspirada en las casas de apuestas peruanas. Está escrita en **Go** con **PostgreSQL** y se construye por etapas: empieza como un monolito y evolucionará hacia un sistema distribuido.
 
@@ -57,8 +57,8 @@ task --version
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/kingperseocs/golazo-api.git
-cd golazo-api
+git clone https://github.com/kingperseocs/reyperseobet-backend.git
+cd reyperseobet-backend
 ```
 
 ### 2. Crear el archivo `.env`
@@ -78,8 +78,8 @@ Abre `.env` y completa los valores. Para desarrollo local, el usuario y la contr
 ```env
 APP_ENV=development
 HTTP_PORT=8080
-DATABASE_URL=postgres://postgres:admin@localhost:5433/golazo?sslmode=disable
-TEST_DATABASE_URL=postgres://postgres:admin@localhost:5433/golazo_test?sslmode=disable
+DATABASE_URL=postgres://postgres:admin@localhost:5433/reyperseobet?sslmode=disable
+TEST_DATABASE_URL=postgres://postgres:admin@localhost:5433/reyperseobet_test?sslmode=disable
 JWT_SECRET=pon-aqui-una-clave-larga-y-aleatoria-de-32-caracteres-o-mas
 ```
 
@@ -142,7 +142,7 @@ task test
 **Tests de integración** (contra PostgreSQL real). La primera vez, crea la base de datos de tests:
 
 ```bash
-docker exec golazo-postgres psql -U postgres -c "CREATE DATABASE golazo_test;"
+docker exec reyperseobet-postgres psql -U postgres -c "CREATE DATABASE reyperseobet_test;"
 ```
 
 Y después, cada vez que quieras ejecutarlos:

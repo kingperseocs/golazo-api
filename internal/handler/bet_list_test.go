@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // fakeBetHistory responde MyBets con los tickets indicados y guarda lo que recibió.

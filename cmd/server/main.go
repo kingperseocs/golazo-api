@@ -14,12 +14,12 @@ import (
 
 	"github.com/joho/godotenv"
 
-	"github.com/kingperseocs/golazo-api/internal/handler"
-	"github.com/kingperseocs/golazo-api/internal/platform/password"
-	"github.com/kingperseocs/golazo-api/internal/platform/postgres"
-	"github.com/kingperseocs/golazo-api/internal/platform/token"
-	"github.com/kingperseocs/golazo-api/internal/repository"
-	"github.com/kingperseocs/golazo-api/internal/service"
+	"github.com/kingperseocs/reyperseobet-backend/internal/handler"
+	"github.com/kingperseocs/reyperseobet-backend/internal/platform/password"
+	"github.com/kingperseocs/reyperseobet-backend/internal/platform/postgres"
+	"github.com/kingperseocs/reyperseobet-backend/internal/platform/token"
+	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
+	"github.com/kingperseocs/reyperseobet-backend/internal/service"
 )
 
 func main() {

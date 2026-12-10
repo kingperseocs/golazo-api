@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // fakeSettlementService devuelve el informe o el error indicado y guarda lo que recibió.

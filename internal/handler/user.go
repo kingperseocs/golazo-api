@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
-	"github.com/kingperseocs/golazo-api/internal/service"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/service"
 )
 
 // UserRegisterer es lo que el handler necesita del servicio.

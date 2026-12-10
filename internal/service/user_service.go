@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // la interface sirve para realizar una accion

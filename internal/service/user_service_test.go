@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // fakeRepo cumple UserRepository sin tocar una base de datos.
@@ -48,7 +48,7 @@ func validInput() RegisterInput {
 			FirstName:      "Ana",
 			LastName:       "Lopez",
 			BirthDate:      time.Date(2000, time.January, 10, 0, 0, 0, 0, time.UTC),
-			Email:          "ana@golazo.pe",
+			Email:          "ana@reyperseobet.pe",
 			Phone:          "987879653",
 		},
 		Password: "MiClave123",

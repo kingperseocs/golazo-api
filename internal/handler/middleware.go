@@ -47,6 +47,6 @@ func RequireAuth(tokens TokenParser, logger *slog.Logger) func(http.Handler) htt
 
 // unauthorized()
 func unauthorized(w http.ResponseWriter, logger *slog.Logger) {
-	w.Header().Set("WWW-Authenticate", `Bearer realm="golazo-api"`)
+	w.Header().Set("WWW-Authenticate", `Bearer realm="reyperseobet-backend"`)
 	writeError(w, logger, http.StatusUnauthorized, "unauthorized", "token ausente, inválido o vencido")
 }

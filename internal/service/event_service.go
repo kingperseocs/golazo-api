@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // EventRepository es lo que el servicio  necesita para leer el catalogo

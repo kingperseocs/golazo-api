@@ -1,23 +1,23 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: golazo-postgres
+    container_name: reyperseobet-postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: admin
-      POSTGRES_DB: golazo
+      POSTGRES_DB: reyperseobet
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d golazo"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reyperseobet"]
       interval: 5s
       timeout: 3s
       retries: 10
   localstack:
     image: localstack/localstack:latest
-    container_name: golazo-localstack
+    container_name: reyperseobet-localstack
     ports:
       - "4566:4566"
     environment:

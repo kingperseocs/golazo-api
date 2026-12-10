@@ -1,3 +1,3 @@
 #!/bin/bash
-awslocal sqs create-queue --queue-name golazo-settlements
-echo "cola golazo-settlements creada"
+awslocal sqs create-queue --queue-name reyperseobet-settlements
+echo "cola reyperseobet-settlements creada"

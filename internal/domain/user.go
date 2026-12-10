@@ -48,7 +48,7 @@ var (
 	phoneRegex    = regexp.MustCompile(`^9\d{8}$`)
 )
 
-// User representa a un usuario de Golazo.
+// User representa a un usuario de ReyPerseoBet.
 type User struct {
 	ID             string
 	DocumentType   DocumentType

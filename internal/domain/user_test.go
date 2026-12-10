@@ -59,14 +59,14 @@ func TestNewUser(t *testing.T) {
 
 func TestNewUser_NormalizarEmail(t *testing.T) {
 	p := validParams()
-	p.Email = "  Rey@Golazo.PE  "
+	p.Email = "  Rey@ReyPerseoBet.PE  "
 
 	user, err := NewUser(p, date(2026, time.October, 27))
 	if err != nil {
 		t.Fatalf("error inesperado: %v", err)
 	}
 
-	if user.Email != "rey@golazo.pe" {
-		t.Errorf("email = %q, se esperaba %q", user.Email, "rey@golazo.pe")
+	if user.Email != "rey@reyperseobet.pe" {
+		t.Errorf("email = %q, se esperaba %q", user.Email, "rey@reyperseobet.pe")
 	}
 }

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
 // WalletService es lo que el handler necesita del servicio de billeteras.

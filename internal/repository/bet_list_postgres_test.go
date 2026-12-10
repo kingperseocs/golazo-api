@@ -9,8 +9,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
-	"github.com/kingperseocs/golazo-api/internal/repository"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
 )
 
 // testPick es una selección de una apuesta de prueba.
@@ -64,7 +64,7 @@ func TestBetPostgres_ListBets(t *testing.T) {
 	repo := repository.NewBetPostgres(pool)
 
 	userID, walletID := userWithBalance(t, pool, 10_000)
-	otherID, otherWallet := createUserWithWallet(t, pool, "otro@golazo.pe", "87654321")
+	otherID, otherWallet := createUserWithWallet(t, pool, "otro@reyperseobet.pe", "87654321")
 	clasico := createMatch(t, pool, "Alianza Lima", "Universitario")
 	cristal := createMatch(t, pool, "Sporting Cristal", "Melgar")
 

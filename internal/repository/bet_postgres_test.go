@@ -9,8 +9,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kingperseocs/golazo-api/internal/domain"
-	"github.com/kingperseocs/golazo-api/internal/repository"
+	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
+	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
 )
 
 // testMatch es un partido de prueba con su mercado 1X2.
@@ -55,7 +55,7 @@ func createMatch(t *testing.T, pool *pgxpool.Pool, home, away string) testMatch 
 // userWithBalance crea un usuario y le deposita amountCents.
 func userWithBalance(t *testing.T, pool *pgxpool.Pool, amountCents int64) (userID, walletID string) {
 	t.Helper()
-	userID, walletID = createUserWithWallet(t, pool, "apostador@golazo.pe", "12345678")
+	userID, walletID = createUserWithWallet(t, pool, "apostador@reyperseobet.pe", "12345678")
 	_, _, err := repository.NewWalletPostgres(pool).Deposit(context.Background(), userID, walletID, amountCents, "deposito-inicial")
 	if err != nil {
 		t.Fatalf("depositar: %v", err)

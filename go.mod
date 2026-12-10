@@ -1,4 +1,4 @@
-module github.com/kingperseocs/golazo-api
+module github.com/kingperseocs/reyperseobet-backend
 
 go 1.26.3
 
