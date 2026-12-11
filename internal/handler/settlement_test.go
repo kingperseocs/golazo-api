@@ -49,8 +49,8 @@ func TestSettlementHandler_RecordResult(t *testing.T) {
 		wantCode   string
 		wantCalled bool
 	}{
-		{"resultado válido", `{"home_score":2,"away_score":1}`, nil, http.StatusOK, "", true},
-		{"0-0 es un marcador válido", `{"home_score":0,"away_score":0}`, nil, http.StatusOK, "", true},
+		{"resultado válido", `{"home_score":2,"away_score":1}`, nil, http.StatusAccepted, "", true},
+		{"0-0 es un marcador válido", `{"home_score":0,"away_score":0}`, nil, http.StatusAccepted, "", true},
 		{"falta un marcador", `{"home_score":2}`, nil, http.StatusBadRequest, "missing_score", false},
 		{"JSON roto", `{"home_score":`, nil, http.StatusBadRequest, "invalid_json", false},
 		{"partido inexistente", `{"home_score":2,"away_score":1}`, domain.ErrEventNotFound, http.StatusNotFound, "event_not_found", true},
@@ -89,7 +89,7 @@ func TestSettlementHandler_RecordResult(t *testing.T) {
 
 func TestSettlementHandler_Informe(t *testing.T) {
 	discard := slog.New(slog.NewTextHandler(io.Discard, nil))
-	svc := &fakeSettlementService{report: domain.SettlementReport{Won: 3, Lost: 5, Void: 1, StillPending: 2}}
+	svc := &fakeSettlementService{report: domain.SettlementReport{Queued: 11}}
 	h := NewSettlementHandler(svc, discard)
 	rec := httptest.NewRecorder()
 
@@ -102,8 +102,8 @@ func TestSettlementHandler_Informe(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
 		t.Fatalf("leer respuesta: %v", err)
 	}
-	if body.Won != 3 || body.Lost != 5 || body.Void != 1 || body.StillPending != 2 || body.Failed == nil {
-		t.Errorf("respuesta = %+v, se esperaba 3/5/1/2 y failed = []", body)
+	if body.Queued != 11 || body.FailedToSend == nil {
+		t.Errorf("respuesta = %+v, se esperaba queued = 11 y failed_to_send = []", body)
 	}
 }
 

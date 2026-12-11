@@ -12,11 +12,8 @@ type SelectionResult string
 
 // SettlementReport resume cómo quedaron las apuestas al liquidar un partido
 type SettlementReport struct {
-	Won          int
-	Lost         int
-	Void         int
-	StillPending int      // combinadas que esperan otras partidos
-	Failed       []string // ids de apuestas que se puedieron liquidar (se puede reintentar)
+	Queued       int      // apuestas enviadas a la cola para que el worker las liquide
+	FailedToSend []string // ids que no se pudieron enviar (reenviar el resultado las reintenta)
 }
 
 const (

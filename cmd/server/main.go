@@ -17,6 +17,7 @@ import (
 	"github.com/kingperseocs/reyperseobet-backend/internal/handler"
 	"github.com/kingperseocs/reyperseobet-backend/internal/platform/password"
 	"github.com/kingperseocs/reyperseobet-backend/internal/platform/postgres"
+	"github.com/kingperseocs/reyperseobet-backend/internal/platform/queue"
 	"github.com/kingperseocs/reyperseobet-backend/internal/platform/token"
 	"github.com/kingperseocs/reyperseobet-backend/internal/repository"
 	"github.com/kingperseocs/reyperseobet-backend/internal/service"
@@ -61,6 +62,15 @@ func run(logger *slog.Logger) error {
 	adminKey := os.Getenv("ADMIN_API_KEY")
 	if adminKey != "" && len(adminKey) < 32 {
 		return errors.New("ADMIN_API_KEY debe tener al menos 32 caracteres")
+	}
+
+	queueURL := os.Getenv("SETTLEMENT_QUEUE_URL")
+	if adminKey != "" && queueURL == "" {
+		return errors.New("SETTLEMENT_QUEUE_URL es obligatoria si ADMIN_API_KEY está definida")
+	}
+	awsRegion := os.Getenv("AWS_REGION")
+	if awsRegion == "" {
+		awsRegion = "us-east-1"
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -108,7 +118,12 @@ func run(logger *slog.Logger) error {
 	eventHandler := handler.NewEventHandler(eventService, logger)
 
 	settlementRepo := repository.NewSettlementPostgres(pool)
-	settlementService := service.NewSettlementService(settlementRepo, logger)
+	sqsClient, err := queue.NewSQSClient(ctx, queue.Config{Region: awsRegion, Endpoint: os.Getenv("SQS_ENDPOINT")})
+	if err != nil {
+		return nil
+	}
+	settlementPublisher := queue.NewPublisher(sqsClient, queueURL)
+	settlementService := service.NewSettlementService(settlementRepo, settlementPublisher, logger)
 	settlementHandler := handler.NewSettlementHandler(settlementService, logger)
 
 	mux := http.NewServeMux()

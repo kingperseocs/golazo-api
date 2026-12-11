@@ -10,16 +10,11 @@ import (
 	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
-// fakeSettlementRepo simula el repositorio: cada apuesta tiene un resultado
-// predefinido, o un error.
+// fakeSettlementRepo simula la base de datos.
 type fakeSettlementRepo struct {
-	recordErr error
-	results   map[string]domain.Settlement // id de apuesta → cómo queda
-	failing   map[string]bool              // ids que fallan al liquidar
-	betIDs    []string
-
+	recordErr    error
+	betIDs       []string
 	recordCalled bool
-	settled      []string
 }
 
 func (f *fakeSettlementRepo) RecordResult(ctx context.Context, eventID string, homeScore, awayScore int) error {
@@ -31,62 +26,62 @@ func (f *fakeSettlementRepo) PendingBetIDs(ctx context.Context, eventID string) 
 	return f.betIDs, nil
 }
 
-func (f *fakeSettlementRepo) SettleBet(ctx context.Context, betID string) (domain.Settlement, error) {
-	f.settled = append(f.settled, betID)
-	if f.failing[betID] {
-		return domain.Settlement{}, errors.New("se cayó la conexión")
-	}
-	return f.results[betID], nil
+// fakeQueue guarda lo que se publicó; los ids de failing fallan al publicar.
+type fakeQueue struct {
+	failing   map[string]bool
+	published []string
 }
 
-func TestSettleEvent_Informe(t *testing.T) {
-	repo := &fakeSettlementRepo{
-		betIDs: []string{"b1", "b2", "b3", "b4", "b5"},
-		results: map[string]domain.Settlement{
-			"b1": {Status: domain.BetWon, PayoutCents: 4_200},
-			"b2": {Status: domain.BetLost},
-			"b3": {Status: domain.BetVoid, PayoutCents: 2_000},
-			"b4": {Status: domain.BetPending},
-		},
-		failing: map[string]bool{"b5": true},
+func (f *fakeQueue) PublishSettleBet(ctx context.Context, betID string) error {
+	if f.failing[betID] {
+		return errors.New("SQS no responde")
 	}
-	svc := NewSettlementService(repo, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	f.published = append(f.published, betID)
+	return nil
+}
 
-	report, err := svc.SettleEvent(context.Background(), "ev-1", 2, 1)
+// newTestSettlementService arma el servicio de liquidación con fakes.
+// (No se llama newTestService porque ese nombre ya lo usa user_service_test.go.)
+func newTestSettlementService(repo *fakeSettlementRepo, q *fakeQueue) *SettlementService {
+	return NewSettlementService(repo, q, slog.New(slog.NewTextHandler(io.Discard, nil)))
+}
+
+func TestSettleEvent_EncolaLasPendientes(t *testing.T) {
+	repo := &fakeSettlementRepo{betIDs: []string{"b1", "b2", "b3"}}
+	q := &fakeQueue{failing: map[string]bool{"b2": true}}
+
+	report, err := newTestSettlementService(repo, q).SettleEvent(context.Background(), "ev-1", 2, 1)
 	if err != nil {
 		t.Fatalf("SettleEvent: %v", err)
 	}
-
-	want := domain.SettlementReport{Won: 1, Lost: 1, Void: 1, StillPending: 1, Failed: []string{"b5"}}
-	if report.Won != want.Won || report.Lost != want.Lost || report.Void != want.Void || report.StillPending != want.StillPending {
-		t.Errorf("informe = %+v, se esperaba %+v", report, want)
+	if report.Queued != 2 {
+		t.Errorf("encoladas = %d, se esperaban 2", report.Queued)
 	}
-	if len(report.Failed) != 1 || report.Failed[0] != "b5" {
-		t.Errorf("fallidas = %v, se esperaba [b5]", report.Failed)
+	if len(report.FailedToSend) != 1 || report.FailedToSend[0] != "b2" {
+		t.Errorf("fallidas = %v, se esperaba [b2]", report.FailedToSend)
 	}
-	if len(repo.settled) != 5 {
-		t.Errorf("se liquidaron %d apuestas, se esperaban las 5 (una falla no detiene a las demás)", len(repo.settled))
+	if len(q.published) != 2 || q.published[0] != "b1" || q.published[1] != "b3" {
+		t.Errorf("publicadas = %v, se esperaba [b1 b3] (una falla no detiene a las demás)", q.published)
 	}
 }
 
-func TestSettleEvent_ErrorEnLaEtapa1(t *testing.T) {
+func TestSettleEvent_ErrorEnLaEtapa1NoEncolaNada(t *testing.T) {
 	repo := &fakeSettlementRepo{recordErr: domain.ErrResultConflict, betIDs: []string{"b1"}}
-	svc := NewSettlementService(repo, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	q := &fakeQueue{}
 
-	_, err := svc.SettleEvent(context.Background(), "ev-1", 0, 0)
+	_, err := newTestSettlementService(repo, q).SettleEvent(context.Background(), "ev-1", 0, 0)
 	if !errors.Is(err, domain.ErrResultConflict) {
 		t.Fatalf("error = %v, se esperaba ErrResultConflict", err)
 	}
-	if len(repo.settled) != 0 {
-		t.Errorf("se liquidaron %d apuestas, no se debía liquidar ninguna", len(repo.settled))
+	if len(q.published) != 0 {
+		t.Errorf("se publicaron %d mensajes, no se debía publicar ninguno", len(q.published))
 	}
 }
 
 func TestSettleEvent_MarcadorNegativo(t *testing.T) {
 	repo := &fakeSettlementRepo{}
-	svc := NewSettlementService(repo, slog.New(slog.NewTextHandler(io.Discard, nil)))
-
-	if _, err := svc.SettleEvent(context.Background(), "ev-1", -1, 0); !errors.Is(err, domain.ErrInvalidScore) {
+	_, err := newTestSettlementService(repo, &fakeQueue{}).SettleEvent(context.Background(), "ev-1", -1, 0)
+	if !errors.Is(err, domain.ErrInvalidScore) {
 		t.Fatalf("error = %v, se esperaba ErrInvalidScore", err)
 	}
 	if repo.recordCalled {

@@ -10,17 +10,18 @@ import (
 	"github.com/kingperseocs/reyperseobet-backend/internal/domain"
 )
 
-// SettlementService es lo que el handler necesita para liquidar los partidos
+// SettlementService es lo que el handler necesita para liquidar partidos.
 type SettlementService interface {
 	SettleEvent(ctx context.Context, eventID string, homeScore, awayScore int) (domain.SettlementReport, error)
 }
 
+// SettlementHandler atiende las rutas de administración de resultados.
 type SettlementHandler struct {
 	svc    SettlementService
 	logger *slog.Logger
 }
 
-// SettlementHanlder atiende las rutas de administración de los resultados
+// NewSettlementHandler crea el handler con sus dependencias.
 func NewSettlementHandler(svc SettlementService, logger *slog.Logger) *SettlementHandler {
 	return &SettlementHandler{svc: svc, logger: logger}
 }
@@ -35,14 +36,12 @@ type settlementResponse struct {
 	EventID      string   `json:"event_id"`
 	HomeScore    int      `json:"home_score"`
 	AwayScore    int      `json:"away_score"`
-	Won          int      `json:"won"`
-	Lost         int      `json:"lost"`
-	Void         int      `json:"void"`
-	StillPending int      `json:"still_pending"`
-	Failed       []string `json:"failed"`
+	Queued       int      `json:"queued"`
+	FailedToSend []string `json:"failed_to_send"`
 }
 
-// RecordResult atiende POST /events/{id}/result: registra el marcador final y liquida las apuestas del partido. Solo para administradores
+// RecordResult atiende POST /events/{id}/result: registra el marcador final
+// y encola la liquidación de las apuestas del partido. Solo para administradores.
 func (h *SettlementHandler) RecordResult(w http.ResponseWriter, r *http.Request) {
 	eventID := r.PathValue("id")
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
@@ -70,29 +69,25 @@ func (h *SettlementHandler) RecordResult(w http.ResponseWriter, r *http.Request)
 			writeError(w, h.logger, http.StatusUnprocessableEntity, "invalid_score", err.Error())
 		default:
 			h.logger.Error("liquidar partido falló", "event_id", eventID, "error", err)
-			writeError(w, h.logger, http.StatusInternalServerError, "internal_error", "ocurrió un error interno, intentar más tarde")
+			writeError(w, h.logger, http.StatusInternalServerError, "internal_error", "ocurrió un error interno, intenta más tarde")
 		}
 		return
 	}
 
-	if len(report.Failed) > 0 {
-		h.logger.Warn("liquidación incompleta: reenvía el mismo resultado apra reintentar", "event_id", eventID, "failed", len(report.Failed))
+	if len(report.FailedToSend) > 0 {
+		h.logger.Warn("algunas apuestas no se encolaron: reenvía el mismo resultado para reintentar",
+			"event_id", eventID, "failed", len(report.FailedToSend))
 	}
 
-	failed := report.Failed
+	failed := report.FailedToSend
 	if failed == nil {
-		failed = []string{} // en el JSON, [] Y NO NULL
+		failed = []string{} // en el JSON, [] y no null
 	}
-
-	writeJSON(w, h.logger, http.StatusOK, settlementResponse{
+	writeJSON(w, h.logger, http.StatusAccepted, settlementResponse{
 		EventID:      eventID,
 		HomeScore:    *req.HomeScore,
 		AwayScore:    *req.AwayScore,
-		Won:          report.Won,
-		Lost:         report.Lost,
-		Void:         report.Void,
-		StillPending: report.StillPending,
-		Failed:       failed,
+		Queued:       report.Queued,
+		FailedToSend: failed,
 	})
-
 }
