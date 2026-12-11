@@ -31,7 +31,11 @@ func newTestQueue(t *testing.T) (*sqs.Client, string) {
 	}
 
 	name := fmt.Sprintf("golazo-test-%d", time.Now().UnixNano())
-	out, err := client.CreateQueue(ctx, &sqs.CreateQueueInput{QueueName: aws.String(name)})
+	out, err := client.CreateQueue(ctx, &sqs.CreateQueueInput{
+		QueueName: aws.String(name),
+		// 1 segundo en vez de 30: un mensaje no borrado reaparece rápido y el test no espera tanto.
+		Attributes: map[string]string{"VisibilityTimeout": "1"},
+	})
 	if err != nil {
 		t.Fatalf("crear cola de prueba: %v", err)
 	}

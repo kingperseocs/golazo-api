@@ -80,3 +80,8 @@ tasks:
     desc: Tests de integración de SQS (necesita LocalStack encendido)
     cmds:
       - go test -tags=integration -count=1 -v ./internal/platform/queue/...
+  
+  worker:
+    desc: Levanta el worker de liquidación (lee la cola de SQS)
+    cmds:
+      - go run ./cmd/worker
