@@ -16,7 +16,7 @@ services:
       timeout: 3s
       retries: 10
   localstack:
-    image: localstack/localstack:latest
+    image: localstack/localstack:2026.11.2
     container_name: reyperseobet-localstack
     ports:
       - "4566:4566"

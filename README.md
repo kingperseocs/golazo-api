@@ -78,9 +78,10 @@ Abre `.env` y completa los valores. Para desarrollo local, el usuario y la contr
 ```env
 APP_ENV=development
 HTTP_PORT=8080
-DATABASE_URL=postgres://postgres:admin@localhost:5433/reyperseobet?sslmode=disable
-TEST_DATABASE_URL=postgres://postgres:admin@localhost:5433/reyperseobet_test?sslmode=disable
-JWT_SECRET=pon-aqui-una-clave-larga-y-aleatoria-de-32-caracteres-o-mas
+DATABASE_URL=postgres://postgres:xxx@localhost:5433/reyperseobet?sslmode=disable
+TEST_DATABASE_URL=
+sslmode=disable
+JWT_SECRET=
 ```
 
 > `JWT_SECRET` debe tener **al menos 32 caracteres**; si no, la API no arranca.
